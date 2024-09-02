@@ -28,13 +28,13 @@ The next phase of the process is to format the computer's internal drive. I pref
 > [!WARNING]
 > This will destroy ALL data on the drive. If you have an existing OS to dual boot or data on the drive you would like to keep, please format the drive according to your needs.
 
-## Encrypted storage
+### Encrypted storage
 
 ***Full instructions on installation with an encrypted disk will be written at a later date.*** The installation method I prefer will require you to enter a password to decrypt the disk upon booting the system. While I would like to have the encryption key stored on the system's TPM chip for simplicity's sake, I don't want to sign NixOS's Linux Kernel package myself.
 
 For the time being, you can refer to the instructions [here](https://gist.github.com/mara-schulke/43e2632ce73d94028f50f438037c1578). Note that your swap partition will not be encrypted with this method.
 
-## Unencrypted storage
+### Unencrypted storage
 
 > [!NOTE]
 > These instructions assume your main drive is `/dev/sda`. You can also safely ignore `parted`'s informational message about needing to update /etc/fstab.
