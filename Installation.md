@@ -19,7 +19,7 @@ These instructions are adapted from the [NixOS Manual](https://nixos.org/manual/
 
 **Select the drive you flashed with the installer to boot from.** You can most likely use the arrow keys to highlight the drive, then press the *Enter* key on your keyboard. If presented with a choice between BIOS and UEFI, select ***UEFI***.
 
-You should now be taken to the environment you chose when downloading the ISO, whether a desktop environment or a command line for the minimal image. **Before proceeding, open the terminal (if using a graphical installer) and elevate your session by running `sudo -i` or `sudo su -l` so all commands are run as root.**
+You should now be taken to the environment you chose when downloading the ISO, whether a desktop environment or a command line for the minimal image. **Before proceeding, open the terminal (if using a graphical installer) and elevate your session by running `sudo -i` or `sudo su -` so all commands are run as root.**
 
 ## Formatting the drive
 
@@ -67,6 +67,9 @@ parted /dev/sda -- mkpart swap linux-swap -16GB 100%
 
 ```bash
 parted /dev/sda -- mkpart ESP fat32 1MB 512MB
+```
+
+```bash
 parted /dev/sda -- set 3 esp on
 ```
 
@@ -74,7 +77,13 @@ parted /dev/sda -- set 3 esp on
 
 ```bash
 mkfs.btrfs -L nixos /dev/sda1
+```
+
+```bash
 mkswap -L swap /dev/sda2
+```
+
+```bash
 mkfs.fat -F 32 -n boot /dev/sda3
 ```
 
@@ -92,6 +101,9 @@ mount /dev/sda1 /mnt
 
 ```bash
 mkdir -p /mnt/boot
+```
+
+```bash
 mount -o umask=077 /dev/sda3 /mnt/boot
 ```
 
@@ -105,13 +117,16 @@ swapon /dev/sda2
 
 ```bash
 mkdir -p /mnt/etc/nixos
-curl --proto '=https' --tlsv1.2 -sSf -L https://raw.githubusercontent.com/justinhschaaf/nixos-config/main/scripts/install.sh | sh -s /mnt/etc/nixos/
 ```
 
-**Generate the hardware config.** The main config files in this repo don't include the hardware configuration for each system with the idea being to easily allow for different hardware with the same software setup.
+```bash
+nix --experimental-features "nix-command flakes" run github:justinhschaaf/nixos-config#jsinstall -- /mnt/etc/nixos/
+```
+
+**Generate the hardware config.** You probably have a different hardware setup than I do--or a different one than what's present in the repo. Use the command below to generate the hardware-configuration.nix for your system, making sure to replace the output path with the system you're trying to build (for example, if you'd like to install the `tortelli`/server config files, set the output to **server-hardware.nix**). Find a full list [here](https://github.com/justinhschaaf/nixos-config/tree/main/systems).
 
 ```bash
-nixos-generate-config --root /mnt --show-hardware-config > /mnt/etc/nixos/hardware-configuration.nix
+nixos-generate-config --root /mnt --show-hardware-config > /mnt/etc/nixos/systems/server-hardware.nix
 ```
 
 **Increase the open file limit.** During the course of installation, the system may have to compile or copy some packages that cause it to exceed the maximum number of files a single process can have open. This can easily be raised to ensure a smooth install experience.
@@ -134,8 +149,54 @@ shutdown now -r
 
 # Existing NixOS System
 
-TODO
+> [!IMPORTANT]
+> Make sure to manually backup your current `/etc/nixos` config before proceeding with the installation. As of writing, the install script ***DOES NOT DO SO AUTOMATICALLY AND WILL OVERRIDE YOUR CONFIG***.
+
+> [!NOTE]
+> All commands below must be run as root in order to properly save the files. You can elevate your session by running `sudo -i` or `sudo su -` so you don't have to repeatedly type `sudo`.
+
+**Download the system config files.** This will download the latest config from the main branch and setup the `/etc/nixos` folder as a Git repo to easily fetch updates.
+
+```bash
+nix --experimental-features "nix-command flakes" run github:justinhschaaf/nixos-config#jsinstall -- /etc/nixos/
+```
+
+**Generate the hardware config.** You probably have a different hardware setup than I do--or a different one than what's present in the repo. Use the command below to generate the hardware-configuration.nix for your system, making sure to replace the output path with the system you're trying to build (for example, if you'd like to install the `tortelli`/server config files, set the output to **server-hardware.nix**). Find a full list [here](https://github.com/justinhschaaf/nixos-config/tree/main/systems).
+
+```bash
+nix-shell -p nixos-install-tools --run "nixos-generate-config --root /mnt --show-hardware-config > /etc/nixos/systems/server-hardware.nix"
+```
+
+**Rebuild the system with the new config.** Be sure to replace `[SYSTEM]` with the hostname of the config you would like to install. You can view a full list of available options [here](https://github.com/justinhschaaf/nixos-config/blob/main/flake.nix). The name to specify is present after each `nixosConfigurations` entry, e.g. `tortelli`.
+
+```bash
+nixos-rebuild boot --flake path:/etc/nixos#[SYSTEM]
+```
+
+Assuming everything went well, you should be able to reboot the system and sign into the account for the installed configuration, likely `sysadmin` or `justinhs`. Be sure to change the password with `passwd`.
+
+```bash
+shutdown now -r
+```
 
 # Troubleshooting
 
-TODO
+## Change root
+
+In the event you can't sign into the system, it's possible to enter the system from the installer and run the `passwd` command to update your password. [Obtain an installer and enter a live boot environment](#obtaining-the-installer), then mount your system's partitions as described in the [Installation section for a new install](#installation). Finally, run `nixos-enter`.
+
+[Consult the wiki for more details on this process.](https://wiki.nixos.org/wiki/Change_root)
+
+## Incorrect permissions on `/mnt`
+
+If you used a different method to partition the system's disk, you may encounter an error message like the one below:
+
+```
+path /mnt should have permissions 755, but had permissions 700. Consider running 'chmod o+rx /mnt'.
+```
+
+At this point, ***DO NOT FOLLOW ITS SUGGESTION TO RUN CHMOD***. This error message is caused by the partition you're installing NixOS to not properly being flagged as `root`. It also causes a bunch of nasty permissions issues after install to the point where most applications won't run whatsoever (including Hyprland).
+
+- **If using `parted`** as the instructions above say to do, make sure you set the brtfs partition as type `root`.
+- **If using a graphical disk partition tool** such as GParted or GNOME Disks, I'm honestly not certain how to flag the partition properly. I'd recommend using the workaround below.
+- Another workaround is to install NixOS using the graphical (Calamares) installer. Either let the installer partition the disk as it wants, or if manually partitioning the disk, edit the flags on your main partition and make sure to select `root` (the installer won't even let your proceed if you don't).
