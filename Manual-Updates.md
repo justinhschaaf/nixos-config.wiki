@@ -23,7 +23,7 @@ nh os boot "path:/etc/nixos"
 > [!NOTE]
 > nh complains if you run it with sudo, it'll automatically ask you to elevate your credentials once it's done building the system and is ready to apply it.
 
-### Using nixos-rebuild
+#### Using nixos-rebuild
 
 ```fish
 sudo nixos-rebuild boot --flake path:/etc/nixos
