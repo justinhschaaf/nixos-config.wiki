@@ -109,7 +109,7 @@ These instructions are adapted from the [NixOS Manual](https://nixos.org/manual/
     - If you want a local copy of the config at `/etc/nixos`, add `-l /mnt/etc/nixos/` to the command.
 
     ```bash
-    nix --experimental-features "nix-command flakes" run github:justinhschaaf/nixos-config#jsinstall -- -z
+    nix --experimental-features "nix-command flakes" run github:justinhschaaf/nixos-config#jsinstall -- -z [SYSTEM]
     ```
 
 4. **Reboot the system** and sign into the account for the installed configuration, likely `sysadmin` or `justinhs`. Be sure to change the password with `passwd`.
@@ -125,7 +125,7 @@ These instructions are adapted from the [NixOS Manual](https://nixos.org/manual/
     - If you want a local copy of the config at `/etc/nixos`, add `-l /etc/nixos/` to the command. ***Backup your current `/etc/nixos` config before doing so, as the install script will override your config.***
 
     ```bash
-    sudo nix --experimental-features "nix-command flakes" run github:justinhschaaf/nixos-config#jsinstall -- -r
+    sudo nix --experimental-features "nix-command flakes" run github:justinhschaaf/nixos-config#jsinstall -- -r [SYSTEM]
     ```
 
 2. **Reboot the system.**
