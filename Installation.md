@@ -11,9 +11,12 @@ These instructions are adapted from the [NixOS Manual](https://nixos.org/manual/
 
     - You can get away with using the minimal image. If you're more comfortable with a graphical environment, feel free to go for the GNOME or Plasma versions.
 
-2. **Format the internal drive.** If the config you're installing supports *zero-touch* (currently only Lasagna/TV), you can skip this.
+2. **Format the internal drive.** If the config you're installing supports *zero-touch* (currently Bucatini/Gaming and Lasagna/TV), you can skip this.
 
-    <details>
+> [!WARNING]
+> Do NOT use zero-touch install with any extra drives connected to the system, they will be wiped! Make sure you have a backup of any data you want to keep/transfer.
+
+<details>
 
     I prefer my systems to have a 512 MB FAT32 boot partition (if using UEFI), a Linux Swap partition equal to or 4GB greater than the computer's RAM size, and the rest of the disk being a Btrfs root partition.
 
@@ -105,7 +108,7 @@ These instructions are adapted from the [NixOS Manual](https://nixos.org/manual/
 
 3. **Do the install.** Replace `[SYSTEM]` with the hostname of the config you would like to install, choosing from the list [here](https://github.com/justinhschaaf/nixos-config/blob/main/README.md#systems).
 
-    - ***If you had to manually format the disk, remove the `-z` option at the end.***
+    - ***If you had to manually format the disk, remove the `-z` option at the end.***# 
     - If you want a local copy of the config at `/etc/nixos`, add `-l /mnt/etc/nixos/` to the command.
 
     ```bash
