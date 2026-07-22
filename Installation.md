@@ -177,11 +177,21 @@ path /mnt should have permissions 755, but had permissions 700. Consider running
 - **If using a graphical disk partition tool** such as GParted or GNOME Disks, I'm honestly not certain how to flag the partition properly. I'd recommend using the workaround below.
 - Install NixOS using the graphical (Calamares) installer. Either let the installer partition the disk as it wants, or if manually partitioning the disk, edit the flags on your main partition and select `root` (the installer won't let you proceed without it).
 
-## Terminal just crashes/GNOME resets when installing
+## Terminal just crashes/GNOME resets when installing/system freezes for hours
 
 If your terminal emulator or all open applications close when in the live boot environment, your system likely ran out of memory while running the installer. The disk partition likely completed successfully, so try resuming nixos-install manually.
 
 ```bash
+nixos-install --flake github:justinhschaaf/nixos-config#[SYSTEM] --no-root-passwd
+```
+
+If this issue occurs while using the zero-touch install, you may want to manually mount the swap partition between the disk formatting and installation sections.
+
+```bash
+disko --yes-wipe-all-disks --mode destroy,format,mount --flake github:justinhschaaf/nixos-config#[SYSTEM]
+fdisk -l
+mkswap [SWAP PARTITION]
+swapon [SWAP PARTITION]
 nixos-install --flake github:justinhschaaf/nixos-config#[SYSTEM] --no-root-passwd
 ```
 
