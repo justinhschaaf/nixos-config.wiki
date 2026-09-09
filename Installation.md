@@ -160,8 +160,21 @@ If you can't sign into the system, you can enter the system from the installer a
 1. [Obtain the installer](https://nixos.org/manual/nixos/stable/#sec-booting-from-usb) and [enter a live boot environment](https://nixos.org/manual/nixos/stable/#sec-installation-booting)
 2. Mount your system's partitions as described in [step 2 of a new install](#installation).
 3. Run `nixos-enter`.
+4. Run `rm /etc/resolv.conf`
+5. Run `echo 'nameserver 1.1.1.1' > /etc/resolv.conf`
 
 [Consult the wiki for more details on this process.](https://wiki.nixos.org/wiki/Change_root)
+
+### DNS not working in chroot
+
+This appears to have been [an issue since 2018](https://github.com/NixOS/nixpkgs/issues/39665) and [may have something to do with how NetworkManager works with systemd-resolved](https://news.ycombinator.com/item?id=19437071), really not certain the exact dynamics of it. Either way, you need to manually configure resolved.
+
+```bash
+rm /etc/resolv.conf
+echo 'nameserver 1.1.1.1' > /etc/resolv.conf
+```
+
+[More info here.](https://www.adyxax.org/blog/2023/11/13/recovering-a-nixos-installation-from-a-linux-rescue-image/)
 
 ## Incorrect permissions on `/mnt`
 
